@@ -1,8 +1,13 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import GUI from "lil-gui";
 
 // Canvas
 const canvas = document.querySelector("canvas.webgl");
+
+// GUI
+const gui = new GUI();
+const debug = {};
 
 // Scene
 const scene = new THREE.Scene();
@@ -53,13 +58,88 @@ scene.add(camera);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 
-// Test cube
-const geometry = new THREE.BoxGeometry(1, 1, 1);
-const material = new THREE.MeshBasicMaterial({
-  color: "red",
-});
-const mesh = new THREE.Mesh(geometry, material);
-scene.add(mesh);
+// Axes helper
+const axesHelper = new THREE.AxesHelper(2);
+//scene.add(axesHelper);
+
+/**
+ * Diorama floor
+ */
+debug.floor = {
+  width: 4,
+  height: 4,
+  widthSegments: 1,
+  heightSegments: 1,
+};
+
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(debug.floor.width, debug.floor.height),
+  new THREE.MeshBasicMaterial({ color: "#ccc" }),
+);
+floor.rotation.x = -Math.PI * 0.5;
+scene.add(floor);
+
+// Floor debug
+const floorDebug = gui.addFolder("Floor");
+
+function tweakFloorGUI() {
+  floor.geometry.dispose();
+
+  floor.geometry = new THREE.PlaneGeometry(
+    debug.floor.width,
+    debug.floor.height,
+    debug.floor.widthSegments,
+    debug.floor.heightSegments,
+  );
+}
+
+floorDebug
+  .add(debug.floor, "width")
+  .min(1)
+  .max(10)
+  .step(0.1)
+  .onFinishChange(tweakFloorGUI);
+
+floorDebug
+  .add(debug.floor, "height")
+  .min(1)
+  .max(10)
+  .step(0.1)
+  .onFinishChange(tweakFloorGUI);
+
+floorDebug
+  .add(debug.floor, "widthSegments")
+  .min(1)
+  .max(10)
+  .step(1)
+  .onFinishChange(tweakFloorGUI);
+
+floorDebug
+  .add(debug.floor, "heightSegments")
+  .min(1)
+  .max(10)
+  .step(1)
+  .onFinishChange(tweakFloorGUI);
+
+floorDebug.add(floor.material, "wireframe");
+
+/**
+ * Diorama base
+ */
+const dioramaBox = new THREE.Mesh(
+  new THREE.BoxGeometry(),
+  new THREE.MeshBasicMaterial({
+    color: "#f00",
+  }),
+);
+dioramaBox.position.y = dioramaBox.scale.y / 2;
+scene.add(dioramaBox);
+
+// Put precisely the base of diorama on top of the floor.
+const box = new THREE.Box3().setFromObject(dioramaBox);
+const size = new THREE.Vector3();
+box.getSize(size);
+dioramaBox.position.y = size.y / 2;
 
 // Renderer
 const renderer = new THREE.WebGLRenderer({
