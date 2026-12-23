@@ -40,7 +40,12 @@ window.addEventListener("keydown", (event) => {
 });
 
 // Camera
-const camera = new THREE.PerspectiveCamera(35, sizes.width / sizes.height);
+const camera = new THREE.PerspectiveCamera(
+  35,
+  sizes.width / sizes.height,
+  0.1,
+  1000,
+);
 camera.position.z = 6;
 scene.add(camera);
 
