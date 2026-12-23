@@ -74,7 +74,7 @@ debug.floor = {
 
 const floor = new THREE.Mesh(
   new THREE.PlaneGeometry(debug.floor.width, debug.floor.height),
-  new THREE.MeshBasicMaterial({ color: "#ccc" }),
+  new THREE.MeshBasicMaterial({ color: "#ccc", side: THREE.DoubleSide }),
 );
 floor.rotation.x = -Math.PI * 0.5;
 scene.add(floor);
@@ -126,20 +126,86 @@ floorDebug.add(floor.material, "wireframe");
 /**
  * Diorama base
  */
+debug.dioramaBox = {
+  width: 1,
+  height: 1,
+};
+
 const dioramaBox = new THREE.Mesh(
-  new THREE.BoxGeometry(),
+  new THREE.BoxGeometry(debug.dioramaBox.width, debug.dioramaBox.height),
   new THREE.MeshBasicMaterial({
     color: "#f00",
   }),
 );
-dioramaBox.position.y = dioramaBox.scale.y / 2;
+dioramaBox.position.y = debug.dioramaBox.height / 2 + 0.001; // avoiding z-fighting
 scene.add(dioramaBox);
 
-// Put precisely the base of diorama on top of the floor.
-const box = new THREE.Box3().setFromObject(dioramaBox);
-const size = new THREE.Vector3();
-box.getSize(size);
-dioramaBox.position.y = size.y / 2;
+/**
+ * Diorama walls
+ */
+debug.walls = {
+  width: 4,
+  height: 3,
+  widthSegments: 1,
+  heightSegments: 1,
+};
+
+let wallGeometry = new THREE.PlaneGeometry(
+  debug.walls.width,
+  debug.walls.height,
+);
+const wall1 = new THREE.Mesh(
+  wallGeometry,
+  new THREE.MeshBasicMaterial({
+    color: "rgb(18, 78, 199)",
+    side: THREE.DoubleSide,
+  }),
+);
+wall1.position.x = -debug.walls.width / 2;
+wall1.position.y = debug.walls.height / 2;
+wall1.rotation.y = Math.PI * 0.5;
+
+const wall2 = new THREE.Mesh(
+  wallGeometry,
+  new THREE.MeshBasicMaterial({ color: "#2abe3e", side: THREE.DoubleSide }),
+);
+wall2.position.y = debug.walls.height / 2;
+wall2.position.z = -debug.walls.width / 2;
+
+scene.add(wall1, wall2);
+
+const wallsDebug = gui.addFolder("Walls");
+
+wallsDebug
+  .add(debug.walls, "widthSegments")
+  .min(1)
+  .max(10)
+  .step(1)
+  .onFinishChange(tweakWallsGUI);
+
+wallsDebug
+  .add(debug.walls, "heightSegments")
+  .min(1)
+  .max(10)
+  .step(1)
+  .onFinishChange(tweakWallsGUI);
+
+wallsDebug.add(wall1.material, "wireframe").name("Left wall wireframe");
+wallsDebug.add(wall2.material, "wireframe").name("Right wall wireframe");
+
+function tweakWallsGUI() {
+  wallGeometry.dispose();
+
+  wallGeometry = new THREE.PlaneGeometry(
+    debug.walls.width,
+    debug.walls.height,
+    debug.walls.widthSegments,
+    debug.walls.heightSegments,
+  );
+
+  wall1.geometry = wallGeometry;
+  wall2.geometry = wallGeometry;
+}
 
 // Renderer
 const renderer = new THREE.WebGLRenderer({
