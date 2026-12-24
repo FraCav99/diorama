@@ -74,7 +74,7 @@ debug.floor = {
 
 const floor = new THREE.Mesh(
   new THREE.PlaneGeometry(debug.floor.width, debug.floor.height),
-  new THREE.MeshBasicMaterial({ color: "#ccc", side: THREE.DoubleSide }),
+  new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, color: "#ccc" }),
 );
 floor.rotation.x = -Math.PI * 0.5;
 scene.add(floor);
@@ -124,21 +124,92 @@ floorDebug
 floorDebug.add(floor.material, "wireframe");
 
 /**
- * Diorama base
+ * Diorama pedestal
  */
-debug.dioramaBox = {
-  width: 1,
-  height: 1,
+debug.pedestal = {
+  surface: {
+    width: 1.25,
+    height: 0.1,
+    depth: 1.25,
+  },
+  trunk: {
+    width: 1,
+    height: 1,
+  },
 };
 
-const dioramaBox = new THREE.Mesh(
-  new THREE.BoxGeometry(debug.dioramaBox.width, debug.dioramaBox.height),
-  new THREE.MeshBasicMaterial({
-    color: "#f00",
+const pedestalSurface = debug.pedestal.surface;
+const pedestalTrunkSize = debug.pedestal.trunk;
+
+const pedestalGroup = new THREE.Group();
+scene.add(pedestalGroup);
+
+pedestalGroup.position.y = 0.001;
+
+const pedestalSurfaceGeometry = new THREE.BoxGeometry(
+  debug.pedestal.surface.width,
+  debug.pedestal.surface.height,
+  debug.pedestal.surface.depth,
+);
+
+const pedestalSurfaceMaterial = new THREE.MeshStandardMaterial({
+  roughness: 0.6,
+  metalness: 0.1,
+});
+
+let currentY = 0;
+const pedestalSurfaceBottom = new THREE.Mesh(
+  pedestalSurfaceGeometry,
+  pedestalSurfaceMaterial,
+);
+
+pedestalSurfaceBottom.position.y = currentY + pedestalSurface.height / 2;
+
+pedestalGroup.add(pedestalSurfaceBottom);
+
+currentY += pedestalSurface.height;
+const pedestalTrunk = new THREE.Mesh(
+  new THREE.BoxGeometry(
+    debug.pedestal.trunk.width,
+    debug.pedestal.trunk.height,
+  ),
+  new THREE.MeshStandardMaterial({
+    color: "#450",
+    roughness: 0.8,
+    metalness: 0.0,
   }),
 );
-dioramaBox.position.y = debug.dioramaBox.height / 2 + 0.001; // avoiding z-fighting
-scene.add(dioramaBox);
+pedestalTrunk.position.y = currentY + pedestalTrunkSize.height / 2;
+pedestalGroup.add(pedestalTrunk);
+
+currentY += pedestalTrunkSize.height;
+const pedestalSurfaceUp = new THREE.Mesh(
+  pedestalSurfaceGeometry,
+  pedestalSurfaceMaterial,
+);
+pedestalSurfaceUp.position.y = currentY + pedestalSurface.height / 2;
+pedestalGroup.add(pedestalSurfaceUp);
+
+currentY += pedestalSurface.height;
+
+const exhibitsGroup = new THREE.Group();
+exhibitsGroup.position.y = currentY;
+pedestalGroup.add(exhibitsGroup);
+
+const exhibitSphere = new THREE.Mesh(
+  new THREE.SphereGeometry(0.5, 32, 32),
+  new THREE.MeshStandardMaterial({
+    color: "#ffd166",
+    roughness: 0.2,
+    metalness: 0.8,
+  }),
+);
+exhibitSphere.position.y = 0.55;
+exhibitsGroup.add(exhibitSphere);
+
+const pedestalDebug = gui.addFolder("Pedestal Material");
+pedestalDebug.add(pedestalSurfaceMaterial, "roughness", 0, 1, 0.01);
+pedestalDebug.add(pedestalSurfaceMaterial, "metalness", 0, 1, 0.01);
 
 /**
  * Diorama walls
@@ -207,11 +278,18 @@ function tweakWallsGUI() {
   wall2.geometry = wallGeometry;
 }
 
+/**
+ * Lights
+ */
+const ambientLight = new THREE.AmbientLight(0xffffff, 3);
+scene.add(ambientLight);
+
 // Renderer
 const renderer = new THREE.WebGLRenderer({
   canvas: canvas,
 });
 renderer.setSize(sizes.width, sizes.height);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
 function tick() {
   // Update timer
