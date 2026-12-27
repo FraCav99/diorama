@@ -74,9 +74,13 @@ debug.floor = {
 
 const floor = new THREE.Mesh(
   new THREE.PlaneGeometry(debug.floor.width, debug.floor.height),
-  new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, color: "#ccc" }),
+  new THREE.MeshStandardMaterial({
+    side: THREE.DoubleSide,
+    color: "#ccc",
+  }),
 );
 floor.rotation.x = -Math.PI * 0.5;
+floor.receiveShadow = true;
 scene.add(floor);
 
 // Floor debug
@@ -164,7 +168,7 @@ const pedestalSurfaceBottom = new THREE.Mesh(
 );
 
 pedestalSurfaceBottom.position.y = currentY + pedestalSurface.height / 2;
-
+pedestalSurfaceBottom.castShadow = true;
 pedestalGroup.add(pedestalSurfaceBottom);
 
 currentY += pedestalSurface.height;
@@ -180,6 +184,7 @@ const pedestalTrunk = new THREE.Mesh(
   }),
 );
 pedestalTrunk.position.y = currentY + pedestalTrunkSize.height / 2;
+pedestalTrunk.castShadow = true;
 pedestalGroup.add(pedestalTrunk);
 
 currentY += pedestalTrunkSize.height;
@@ -188,6 +193,7 @@ const pedestalSurfaceUp = new THREE.Mesh(
   pedestalSurfaceMaterial,
 );
 pedestalSurfaceUp.position.y = currentY + pedestalSurface.height / 2;
+pedestalSurfaceUp.castShadow = true;
 pedestalGroup.add(pedestalSurfaceUp);
 
 currentY += pedestalSurface.height;
@@ -205,6 +211,8 @@ const exhibitSphere = new THREE.Mesh(
   }),
 );
 exhibitSphere.position.y = 0.55;
+exhibitSphere.castShadow = true;
+exhibitSphere.receiveShadow = true;
 exhibitsGroup.add(exhibitSphere);
 
 const pedestalDebug = gui.addFolder("Pedestal Material");
@@ -227,7 +235,7 @@ let wallGeometry = new THREE.PlaneGeometry(
 );
 const wall1 = new THREE.Mesh(
   wallGeometry,
-  new THREE.MeshBasicMaterial({
+  new THREE.MeshStandardMaterial({
     color: "rgb(18, 78, 199)",
     side: THREE.DoubleSide,
   }),
@@ -235,13 +243,15 @@ const wall1 = new THREE.Mesh(
 wall1.position.x = -debug.walls.width / 2;
 wall1.position.y = debug.walls.height / 2;
 wall1.rotation.y = Math.PI * 0.5;
+wall1.receiveShadow = true;
 
 const wall2 = new THREE.Mesh(
   wallGeometry,
-  new THREE.MeshBasicMaterial({ color: "#2abe3e", side: THREE.DoubleSide }),
+  new THREE.MeshStandardMaterial({ color: "#2abe3e", side: THREE.DoubleSide }),
 );
 wall2.position.y = debug.walls.height / 2;
 wall2.position.z = -debug.walls.width / 2;
+wall2.receiveShadow = true;
 
 scene.add(wall1, wall2);
 
@@ -284,10 +294,93 @@ function tweakWallsGUI() {
 const ambientLight = new THREE.AmbientLight(0xffffff, 3);
 scene.add(ambientLight);
 
+const directionalLight = new THREE.DirectionalLight(0xffffff, 2.5);
+directionalLight.position.set(3.5, 6, 4);
+directionalLight.target.position.set(0, 0.8, 0);
+directionalLight.castShadow = true;
+
+// Resolution and cleaness of the shadows
+directionalLight.shadow.mapSize.set(1024, 1024);
+directionalLight.shadow.bias = -0.0005;
+directionalLight.shadow.normalBias = 0.02;
+
+const shadowCam = directionalLight.shadow.camera;
+shadowCam.left = -3.5;
+shadowCam.right = 3.5;
+shadowCam.top = 4.5;
+shadowCam.bottom = -2.5;
+shadowCam.near = 1;
+shadowCam.far = 18;
+shadowCam.updateProjectionMatrix();
+
+scene.add(directionalLight, directionalLight.target);
+
+let lightHelper = null;
+let cameraHelper = null;
+
+function updateShadowDebug() {
+  directionalLight.target.updateMatrixWorld();
+  shadowCam.updateProjectionMatrix();
+  if (lightHelper !== null) {
+    lightHelper.update();
+  }
+  if (cameraHelper !== null) {
+    cameraHelper.update();
+  }
+}
+
+const directionalLightDebug = gui.addFolder("Directional light");
+directionalLightDebug.add(directionalLight, "intensity", 0, 8, 0.05);
+
+const axis = ["x", "y", "z"];
+for (const coordinate of axis) {
+  directionalLightDebug
+    .add(directionalLight.position, coordinate, -12, 12, 0.1)
+    .onChange(updateShadowDebug);
+}
+
+directionalLightDebug
+  .add(shadowCam, "left", -10, 0, 0.1)
+  .onChange(updateShadowDebug);
+directionalLightDebug
+  .add(shadowCam, "right", 0, 10, 0.1)
+  .onChange(updateShadowDebug);
+directionalLightDebug
+  .add(shadowCam, "top", 0, 12, 0.1)
+  .onChange(updateShadowDebug);
+directionalLightDebug
+  .add(shadowCam, "bottom", -10, 0, 0.1)
+  .onChange(updateShadowDebug);
+directionalLightDebug
+  .add(shadowCam, "near", 0.1, 10, 0.1)
+  .onChange(updateShadowDebug);
+directionalLightDebug
+  .add(shadowCam, "far", 1, 40, 0.5)
+  .onChange(updateShadowDebug);
+
+const helpersDebug = { showHelpers: false };
+directionalLightDebug
+  .add(helpersDebug, "showHelpers")
+  .name("helpers")
+  .onChange((v) => {
+    if (v) {
+      lightHelper = new THREE.DirectionalLightHelper(directionalLight);
+      cameraHelper = new THREE.CameraHelper(directionalLight.shadow.camera);
+      scene.add(lightHelper, cameraHelper);
+    } else {
+      scene.remove(lightHelper, cameraHelper);
+      lightHelper.dispose();
+      cameraHelper.dispose();
+      lightHelper = null;
+      cameraHelper = null;
+    }
+  });
+
 // Renderer
 const renderer = new THREE.WebGLRenderer({
   canvas: canvas,
 });
+renderer.shadowMap.enabled = true;
 renderer.setSize(sizes.width, sizes.height);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
