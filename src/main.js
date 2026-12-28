@@ -9,6 +9,8 @@ const canvas = document.querySelector("canvas.webgl");
 const gui = new GUI();
 const debug = {};
 
+gui.add(gui, "reset").name("Reset all settings");
+
 // Scene
 const scene = new THREE.Scene();
 
@@ -118,6 +120,8 @@ function tweakFloorGUI() {
     debug.floor.heightSegments,
   );
 }
+
+floorDebug.add(floorDebug, "reset").name("Reset settings");
 
 floorDebug
   .add(debug.floor, "width")
@@ -300,10 +304,13 @@ exhibitsGroup.add(exhibitSphere);
  * Sphere debug
  */
 const exhibitsSphereDebug = gui.addFolder("Sphere");
+
+exhibitsSphereDebug.add(exhibitsSphereDebug, "reset").name("Reset settings");
+
 exhibitsSphereDebug
   .add(debug.exhibitSphere, "metalness")
   .min(0)
-  .max(1)
+  .max(10)
   .step(0.01)
   .onFinishChange((v) => {
     debug.exhibitSphere.metalness = v;
@@ -311,16 +318,17 @@ exhibitsSphereDebug
 exhibitsSphereDebug
   .add(debug.exhibitSphere, "roughness")
   .min(0)
-  .max(1)
+  .max(10)
   .step(0.01)
   .onFinishChange((v) => {
     debug.exhibitSphere.roughness = v;
   });
-
 /**
  * Pedestal debug
  */
 const pedestalDebug = gui.addFolder("Pedestal");
+
+pedestalDebug.add(pedestalDebug, "reset").name("Reset settings");
 
 const pedestalDebugSurfaces = pedestalDebug.addFolder("Surfaces");
 pedestalDebugSurfaces.add(pedestalSurfaceMaterial, "roughness", 0, 1, 0.01);
@@ -379,6 +387,8 @@ wall2.receiveShadow = true;
 scene.add(wall1, wall2);
 
 const wallsDebug = gui.addFolder("Walls");
+
+wallsDebug.add(wallsDebug, "reset").name("Reset settings");
 
 wallsDebug
   .add(debug.walls, "widthSegments")
@@ -453,6 +463,11 @@ function updateShadowDebug() {
 }
 
 const directionalLightDebug = gui.addFolder("Directional light");
+
+directionalLightDebug
+  .add(directionalLightDebug, "reset")
+  .name("Reset settings");
+
 directionalLightDebug.add(directionalLight, "intensity", 0, 8, 0.05);
 
 const axis = ["x", "y", "z"];
