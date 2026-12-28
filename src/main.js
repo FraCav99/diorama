@@ -258,12 +258,37 @@ const exhibitsGroup = new THREE.Group();
 exhibitsGroup.position.y = currentY;
 pedestalGroup.add(exhibitsGroup);
 
+/**
+ * Sphere
+ */
+const exhibitSphereNormalTexture = textureLoader.load(
+  "/textures/sphere/rocky_terrain_02_nor_gl_1k.webp",
+);
+const exhibitSphereARMTexture = textureLoader.load(
+  "/textures/sphere/rocky_terrain_02_arm_1k.webp",
+);
+const exhibitSphereColorTexture = textureLoader.load(
+  "/textures/sphere/rocky_terrain_02_diff_1k.webp",
+);
+exhibitSphereColorTexture.colorSpace = THREE.SRGBColorSpace;
+const exhibitSphereHeightTexture = textureLoader.load(
+  "/textures/sphere/rocky_terrain_02_disp_1k.webp",
+);
+
+debug.exhibitSphere = {
+  roughness: 0.2,
+  metalness: 0.8,
+};
 const exhibitSphere = new THREE.Mesh(
   new THREE.SphereGeometry(0.5, 32, 32),
   new THREE.MeshStandardMaterial({
-    color: "#ffd166",
-    roughness: 0.2,
-    metalness: 0.8,
+    roughness: debug.exhibitSphere.roughness,
+    metalness: debug.exhibitSphere.metalness,
+    map: exhibitSphereColorTexture,
+    normalMap: exhibitSphereNormalTexture,
+    aoMap: exhibitSphereARMTexture,
+    roughnessMap: exhibitSphereARMTexture,
+    metalnessMap: exhibitSphereARMTexture,
   }),
 );
 exhibitSphere.position.y = 0.55;
@@ -271,6 +296,30 @@ exhibitSphere.castShadow = true;
 exhibitSphere.receiveShadow = true;
 exhibitsGroup.add(exhibitSphere);
 
+/**
+ * Sphere debug
+ */
+const exhibitsSphereDebug = gui.addFolder("Sphere");
+exhibitsSphereDebug
+  .add(debug.exhibitSphere, "metalness")
+  .min(0)
+  .max(1)
+  .step(0.01)
+  .onFinishChange((v) => {
+    debug.exhibitSphere.metalness = v;
+  });
+exhibitsSphereDebug
+  .add(debug.exhibitSphere, "roughness")
+  .min(0)
+  .max(1)
+  .step(0.01)
+  .onFinishChange((v) => {
+    debug.exhibitSphere.roughness = v;
+  });
+
+/**
+ * Pedestal debug
+ */
 const pedestalDebug = gui.addFolder("Pedestal");
 
 const pedestalDebugSurfaces = pedestalDebug.addFolder("Surfaces");
@@ -295,22 +344,34 @@ let wallGeometry = new THREE.PlaneGeometry(
   debug.walls.width,
   debug.walls.height,
 );
-const wall1 = new THREE.Mesh(
-  wallGeometry,
-  new THREE.MeshStandardMaterial({
-    color: "rgb(18, 78, 199)",
-    side: THREE.DoubleSide,
-  }),
+
+const wallNormalTexture = textureLoader.load(
+  "/textures/wall/red_brick_nor_gl_1k.webp",
 );
+const wallARMTexture = textureLoader.load(
+  "/textures/wall/red_brick_arm_1k.webp",
+);
+const wallColorTexture = textureLoader.load(
+  "/textures/wall/red_brick_diff_1k.webp",
+);
+wallColorTexture.colorSpace = THREE.SRGBColorSpace;
+
+const wallMaterial = new THREE.MeshStandardMaterial({
+  side: THREE.DoubleSide,
+  map: wallColorTexture,
+  normalMap: wallNormalTexture,
+  aoMap: wallARMTexture,
+  roughnessMap: wallARMTexture,
+  metalnessMap: wallARMTexture,
+});
+
+const wall1 = new THREE.Mesh(wallGeometry, wallMaterial);
 wall1.position.x = -debug.walls.width / 2;
 wall1.position.y = debug.walls.height / 2;
 wall1.rotation.y = Math.PI * 0.5;
 wall1.receiveShadow = true;
 
-const wall2 = new THREE.Mesh(
-  wallGeometry,
-  new THREE.MeshStandardMaterial({ color: "#2abe3e", side: THREE.DoubleSide }),
-);
+const wall2 = new THREE.Mesh(wallGeometry, wallMaterial);
 wall2.position.y = debug.walls.height / 2;
 wall2.position.z = -debug.walls.width / 2;
 wall2.receiveShadow = true;
