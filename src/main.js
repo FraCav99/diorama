@@ -156,6 +156,19 @@ scene.add(pedestalGroup);
 
 pedestalGroup.position.y = 0.001;
 
+const pedestalSurfaceARMTexture = textureLoader.load(
+  "/textures/surface/oak_veneer_05_arm_1k.webp",
+);
+
+const pedestalSurfaceColorTexture = textureLoader.load(
+  "/textures/surface/oak_veneer_05_diff_1k.webp",
+);
+pedestalSurfaceColorTexture.colorSpace = THREE.SRGBColorSpace;
+
+const pedestalSurfaceNormalTexture = textureLoader.load(
+  "/textures/surface/oak_veneer_05_nor_gl_1k.webp",
+);
+
 const pedestalSurfaceGeometry = new THREE.BoxGeometry(
   debug.pedestal.surface.width,
   debug.pedestal.surface.height,
@@ -163,8 +176,11 @@ const pedestalSurfaceGeometry = new THREE.BoxGeometry(
 );
 
 const pedestalSurfaceMaterial = new THREE.MeshStandardMaterial({
-  roughness: 0.6,
-  metalness: 0.1,
+  roughness: 0.37,
+  metalness: 0.78,
+  map: pedestalSurfaceColorTexture,
+  aoMap: pedestalSurfaceARMTexture,
+  normalMap: pedestalSurfaceNormalTexture,
 });
 
 let currentY = 0;
