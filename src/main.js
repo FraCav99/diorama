@@ -77,8 +77,7 @@ const textureLoader = new THREE.TextureLoader();
 debug.floor = {
   width: 4,
   height: 4,
-  widthSegments: 1,
-  heightSegments: 1,
+  depth: 0.2,
 };
 
 const floorARMTexture = textureLoader.load(
@@ -95,9 +94,12 @@ const floorNormalTexture = textureLoader.load(
 );
 
 const floor = new THREE.Mesh(
-  new THREE.PlaneGeometry(debug.floor.width, debug.floor.height),
+  new THREE.BoxGeometry(
+    debug.floor.width,
+    debug.floor.height,
+    debug.floor.depth,
+  ),
   new THREE.MeshStandardMaterial({
-    side: THREE.DoubleSide,
     map: floorColorTexture,
     normalMap: floorNormalTexture,
     aoMap: floorARMTexture,
@@ -106,6 +108,7 @@ const floor = new THREE.Mesh(
   }),
 );
 floor.rotation.x = -Math.PI * 0.5;
+floor.position.y = -debug.floor.depth / 2;
 floor.receiveShadow = true;
 scene.add(floor);
 
@@ -115,11 +118,10 @@ const floorDebug = gui.addFolder("Floor");
 function tweakFloorGUI() {
   floor.geometry.dispose();
 
-  floor.geometry = new THREE.PlaneGeometry(
+  floor.geometry = new THREE.BoxGeometry(
     debug.floor.width,
     debug.floor.height,
-    debug.floor.widthSegments,
-    debug.floor.heightSegments,
+    debug.floor.depth,
   );
 }
 
@@ -140,17 +142,10 @@ floorDebug
   .onFinishChange(tweakFloorGUI);
 
 floorDebug
-  .add(debug.floor, "widthSegments")
-  .min(1)
-  .max(10)
-  .step(1)
-  .onFinishChange(tweakFloorGUI);
-
-floorDebug
-  .add(debug.floor, "heightSegments")
-  .min(1)
-  .max(10)
-  .step(1)
+  .add(debug.floor, "depth")
+  .min(0)
+  .max(1)
+  .step(0.01)
   .onFinishChange(tweakFloorGUI);
 
 floorDebug.add(floor.material, "wireframe");
@@ -348,15 +343,9 @@ pedestalDebugTrunk.add(pedestalTrunk.material, "metalness", 0, 1, 0.01);
  */
 debug.walls = {
   width: 4,
-  height: 3,
-  widthSegments: 1,
-  heightSegments: 1,
+  height: 3.5,
+  depth: 0.2,
 };
-
-let wallGeometry = new THREE.PlaneGeometry(
-  debug.walls.width,
-  debug.walls.height,
-);
 
 const wallNormalTexture = textureLoader.load(
   "/textures/wall/red_brick_nor_gl_1k.webp",
@@ -370,7 +359,6 @@ const wallColorTexture = textureLoader.load(
 wallColorTexture.colorSpace = THREE.SRGBColorSpace;
 
 const wallMaterial = new THREE.MeshStandardMaterial({
-  side: THREE.DoubleSide,
   map: wallColorTexture,
   normalMap: wallNormalTexture,
   aoMap: wallARMTexture,
@@ -378,15 +366,26 @@ const wallMaterial = new THREE.MeshStandardMaterial({
   metalnessMap: wallARMTexture,
 });
 
-const wall1 = new THREE.Mesh(wallGeometry, wallMaterial);
-wall1.position.x = -debug.walls.width / 2;
-wall1.position.y = debug.walls.height / 2;
+const wallThickness = debug.walls.depth;
+const wallLength = debug.walls.width;
+const wallHeight = debug.walls.height;
+
+const wall1 = new THREE.Mesh(
+  new THREE.BoxGeometry(wallLength, wallHeight, wallThickness),
+  wallMaterial,
+);
+wall1.position.x = -(wallLength / 2 + wallThickness / 2);
+wall1.position.y = wallHeight / 2 - wallThickness;
 wall1.rotation.y = Math.PI * 0.5;
 wall1.receiveShadow = true;
 
-const wall2 = new THREE.Mesh(wallGeometry, wallMaterial);
-wall2.position.y = debug.walls.height / 2;
-wall2.position.z = -debug.walls.width / 2;
+const wall2 = new THREE.Mesh(
+  new THREE.BoxGeometry(wallLength + wallThickness, wallHeight, wallThickness),
+  wallMaterial,
+);
+wall2.position.x = -wallThickness / 2;
+wall2.position.y = wallHeight / 2 - wallThickness;
+wall2.position.z = -(wallLength / 2 + wallThickness / 2);
 wall2.receiveShadow = true;
 
 scene.add(wall1, wall2);
@@ -394,37 +393,6 @@ scene.add(wall1, wall2);
 const wallsDebug = gui.addFolder("Walls");
 
 wallsDebug.add(wallsDebug, "reset").name("Reset settings");
-
-wallsDebug
-  .add(debug.walls, "widthSegments")
-  .min(1)
-  .max(10)
-  .step(1)
-  .onFinishChange(tweakWallsGUI);
-
-wallsDebug
-  .add(debug.walls, "heightSegments")
-  .min(1)
-  .max(10)
-  .step(1)
-  .onFinishChange(tweakWallsGUI);
-
-wallsDebug.add(wall1.material, "wireframe").name("Left wall wireframe");
-wallsDebug.add(wall2.material, "wireframe").name("Right wall wireframe");
-
-function tweakWallsGUI() {
-  wallGeometry.dispose();
-
-  wallGeometry = new THREE.PlaneGeometry(
-    debug.walls.width,
-    debug.walls.height,
-    debug.walls.widthSegments,
-    debug.walls.heightSegments,
-  );
-
-  wall1.geometry = wallGeometry;
-  wall2.geometry = wallGeometry;
-}
 
 /**
  * Lights
