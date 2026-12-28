@@ -77,11 +77,28 @@ debug.floor = {
   heightSegments: 1,
 };
 
+const floorARMTexture = textureLoader.load(
+  "/textures/floor/old_wooden_floor_03_arm_1k.webp",
+);
+
+const floorColorTexture = textureLoader.load(
+  "/textures/floor/old_wooden_floor_03_diff_1k.webp",
+);
+floorColorTexture.colorSpace = THREE.SRGBColorSpace;
+
+const floorNormalTexture = textureLoader.load(
+  "/textures/floor/old_wooden_floor_03_nor_gl_1k.webp",
+);
+
 const floor = new THREE.Mesh(
   new THREE.PlaneGeometry(debug.floor.width, debug.floor.height),
   new THREE.MeshStandardMaterial({
     side: THREE.DoubleSide,
-    color: "#ccc",
+    map: floorColorTexture,
+    normalMap: floorNormalTexture,
+    aoMap: floorARMTexture,
+    roughnessMap: floorARMTexture,
+    metalnessMap: floorARMTexture,
   }),
 );
 floor.rotation.x = -Math.PI * 0.5;
