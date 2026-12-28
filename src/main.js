@@ -53,12 +53,14 @@ const camera = new THREE.PerspectiveCamera(
   0.1,
   1000,
 );
-camera.position.z = 6;
+camera.position.set(6.5, 4.8, 7.5);
 scene.add(camera);
 
 // Controls
 const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, 1.15, 0);
 controls.enableDamping = true;
+controls.update();
 
 // Axes helper
 const axesHelper = new THREE.AxesHelper(2);
@@ -268,16 +270,15 @@ pedestalGroup.add(exhibitsGroup);
 const exhibitSphereNormalTexture = textureLoader.load(
   "/textures/sphere/rocky_terrain_02_nor_gl_1k.webp",
 );
+
 const exhibitSphereARMTexture = textureLoader.load(
   "/textures/sphere/rocky_terrain_02_arm_1k.webp",
 );
+
 const exhibitSphereColorTexture = textureLoader.load(
   "/textures/sphere/rocky_terrain_02_diff_1k.webp",
 );
 exhibitSphereColorTexture.colorSpace = THREE.SRGBColorSpace;
-const exhibitSphereHeightTexture = textureLoader.load(
-  "/textures/sphere/rocky_terrain_02_disp_1k.webp",
-);
 
 debug.exhibitSphere = {
   roughness: 0.2,
@@ -310,19 +311,23 @@ exhibitsSphereDebug.add(exhibitsSphereDebug, "reset").name("Reset settings");
 exhibitsSphereDebug
   .add(debug.exhibitSphere, "metalness")
   .min(0)
-  .max(10)
+  .max(1)
   .step(0.01)
   .onFinishChange((v) => {
     debug.exhibitSphere.metalness = v;
+    exhibitSphere.material.metalness = v;
   });
+
 exhibitsSphereDebug
   .add(debug.exhibitSphere, "roughness")
   .min(0)
-  .max(10)
+  .max(1)
   .step(0.01)
   .onFinishChange((v) => {
     debug.exhibitSphere.roughness = v;
+    exhibitSphere.material.roughness = v;
   });
+
 /**
  * Pedestal debug
  */
