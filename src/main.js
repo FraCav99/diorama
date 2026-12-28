@@ -63,6 +63,11 @@ const axesHelper = new THREE.AxesHelper(2);
 //scene.add(axesHelper);
 
 /**
+ * Texture Loader
+ */
+const textureLoader = new THREE.TextureLoader();
+
+/**
  * Diorama floor
  */
 debug.floor = {
@@ -139,6 +144,7 @@ debug.pedestal = {
   trunk: {
     width: 1,
     height: 1,
+    depth: 1,
   },
 };
 
@@ -172,15 +178,32 @@ pedestalSurfaceBottom.castShadow = true;
 pedestalGroup.add(pedestalSurfaceBottom);
 
 currentY += pedestalSurface.height;
+
+const pedestalTrunkARMTexture = textureLoader.load(
+  "/textures/pedestal/marble_01_arm_1k.webp",
+);
+
+const pedestalTrunkColorTexture = textureLoader.load(
+  "/textures/pedestal/marble_01_diff_1k.webp",
+);
+pedestalTrunkColorTexture.colorSpace = THREE.SRGBColorSpace;
+
+const pedestalTrunkNormalTexture = textureLoader.load(
+  "/textures/pedestal/marble_01_nor_gl_1k.webp",
+);
+
 const pedestalTrunk = new THREE.Mesh(
   new THREE.BoxGeometry(
     debug.pedestal.trunk.width,
     debug.pedestal.trunk.height,
+    debug.pedestal.trunk.depth,
   ),
   new THREE.MeshStandardMaterial({
-    color: "#450",
-    roughness: 0.8,
-    metalness: 0.0,
+    map: pedestalTrunkColorTexture,
+    normalMap: pedestalTrunkNormalTexture,
+    metalnessMap: pedestalTrunkARMTexture,
+    roughnessMap: pedestalTrunkARMTexture,
+    aoMap: pedestalTrunkARMTexture,
   }),
 );
 pedestalTrunk.position.y = currentY + pedestalTrunkSize.height / 2;
@@ -215,9 +238,15 @@ exhibitSphere.castShadow = true;
 exhibitSphere.receiveShadow = true;
 exhibitsGroup.add(exhibitSphere);
 
-const pedestalDebug = gui.addFolder("Pedestal Material");
-pedestalDebug.add(pedestalSurfaceMaterial, "roughness", 0, 1, 0.01);
-pedestalDebug.add(pedestalSurfaceMaterial, "metalness", 0, 1, 0.01);
+const pedestalDebug = gui.addFolder("Pedestal");
+
+const pedestalDebugSurfaces = pedestalDebug.addFolder("Surfaces");
+pedestalDebugSurfaces.add(pedestalSurfaceMaterial, "roughness", 0, 1, 0.01);
+pedestalDebugSurfaces.add(pedestalSurfaceMaterial, "metalness", 0, 1, 0.01);
+
+const pedestalDebugTrunk = pedestalDebug.addFolder("Trunk");
+pedestalDebugTrunk.add(pedestalTrunk.material, "roughness", 0, 1, 0.01);
+pedestalDebugTrunk.add(pedestalTrunk.material, "metalness", 0, 1, 0.01);
 
 /**
  * Diorama walls
