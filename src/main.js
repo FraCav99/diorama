@@ -93,19 +93,36 @@ const floorNormalTexture = textureLoader.load(
   "/textures/floor/old_wooden_floor_03_nor_gl_1k.webp",
 );
 
+const floorEdgeMaterial = new THREE.MeshStandardMaterial({
+  color: "#ad7044",
+  roughness: 0.85,
+  metalness: 0.05,
+});
+
+const floorMaterial = new THREE.MeshStandardMaterial({
+  map: floorColorTexture,
+  normalMap: floorNormalTexture,
+  aoMap: floorARMTexture,
+  roughnessMap: floorARMTexture,
+  metalnessMap: floorARMTexture,
+});
+
+const floorMaterials = [
+  floorEdgeMaterial, // +X
+  floorEdgeMaterial, // -X
+  floorEdgeMaterial, // +Y
+  floorEdgeMaterial, // -Y
+  floorMaterial, // +Z
+  floorMaterial, // -Z
+];
+
 const floor = new THREE.Mesh(
   new THREE.BoxGeometry(
     debug.floor.width,
     debug.floor.height,
     debug.floor.depth,
   ),
-  new THREE.MeshStandardMaterial({
-    map: floorColorTexture,
-    normalMap: floorNormalTexture,
-    aoMap: floorARMTexture,
-    roughnessMap: floorARMTexture,
-    metalnessMap: floorARMTexture,
-  }),
+  floorMaterials,
 );
 floor.rotation.x = -Math.PI * 0.5;
 floor.position.y = -debug.floor.depth / 2;
@@ -126,27 +143,6 @@ function tweakFloorGUI() {
 }
 
 floorDebug.add(floorDebug, "reset").name("Reset settings");
-
-floorDebug
-  .add(debug.floor, "width")
-  .min(1)
-  .max(10)
-  .step(0.1)
-  .onFinishChange(tweakFloorGUI);
-
-floorDebug
-  .add(debug.floor, "height")
-  .min(1)
-  .max(10)
-  .step(0.1)
-  .onFinishChange(tweakFloorGUI);
-
-floorDebug
-  .add(debug.floor, "depth")
-  .min(0)
-  .max(1)
-  .step(0.01)
-  .onFinishChange(tweakFloorGUI);
 
 floorDebug.add(floor.material, "wireframe");
 
@@ -366,22 +362,46 @@ const wallMaterial = new THREE.MeshStandardMaterial({
   metalnessMap: wallARMTexture,
 });
 
+const wallEdgeMaterial = new THREE.MeshStandardMaterial({
+  color: "#9d6046",
+  roughness: 0.85,
+  metalness: 0.05,
+});
+
+const wall1Materials = [
+  wallMaterial, // +X
+  wallEdgeMaterial, // -X
+  wallEdgeMaterial, // +Y
+  wallEdgeMaterial, // -Y
+  wallMaterial, // +Z
+  wallMaterial, // -Z
+];
+
 const wallThickness = debug.walls.depth;
 const wallLength = debug.walls.width;
 const wallHeight = debug.walls.height;
 
 const wall1 = new THREE.Mesh(
   new THREE.BoxGeometry(wallLength, wallHeight, wallThickness),
-  wallMaterial,
+  wall1Materials,
 );
 wall1.position.x = -(wallLength / 2 + wallThickness / 2);
 wall1.position.y = wallHeight / 2 - wallThickness;
 wall1.rotation.y = Math.PI * 0.5;
 wall1.receiveShadow = true;
 
+const wall2Materials = [
+  wallEdgeMaterial, // +X
+  wallEdgeMaterial, // -X
+  wallEdgeMaterial, // +Y (bordo sopra)
+  wallEdgeMaterial, // -Y (bordo sotto)
+  wallMaterial, // +Z (bordo)
+  wallMaterial, // -Z (bordo)
+];
+
 const wall2 = new THREE.Mesh(
   new THREE.BoxGeometry(wallLength + wallThickness, wallHeight, wallThickness),
-  wallMaterial,
+  wall2Materials,
 );
 wall2.position.x = -wallThickness / 2;
 wall2.position.y = wallHeight / 2 - wallThickness;
@@ -389,10 +409,6 @@ wall2.position.z = -(wallLength / 2 + wallThickness / 2);
 wall2.receiveShadow = true;
 
 scene.add(wall1, wall2);
-
-const wallsDebug = gui.addFolder("Walls");
-
-wallsDebug.add(wallsDebug, "reset").name("Reset settings");
 
 /**
  * Lights
