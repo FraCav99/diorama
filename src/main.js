@@ -129,23 +129,6 @@ floor.position.y = -debug.floor.depth / 2;
 floor.receiveShadow = true;
 scene.add(floor);
 
-// Floor debug
-const floorDebug = gui.addFolder("Floor");
-
-function tweakFloorGUI() {
-  floor.geometry.dispose();
-
-  floor.geometry = new THREE.BoxGeometry(
-    debug.floor.width,
-    debug.floor.height,
-    debug.floor.depth,
-  );
-}
-
-floorDebug.add(floorDebug, "reset").name("Reset settings");
-
-floorDebug.add(floor.material, "wireframe");
-
 /**
  * Diorama pedestal
  */
@@ -247,6 +230,7 @@ const pedestalSurfaceUp = new THREE.Mesh(
 );
 pedestalSurfaceUp.position.y = currentY + pedestalSurface.height / 2;
 pedestalSurfaceUp.castShadow = true;
+pedestalSurfaceUp.receiveShadow = true;
 pedestalGroup.add(pedestalSurfaceUp);
 
 currentY += pedestalSurface.height;
@@ -272,8 +256,8 @@ const exhibitSphereColorTexture = textureLoader.load(
 exhibitSphereColorTexture.colorSpace = THREE.SRGBColorSpace;
 
 debug.exhibitSphere = {
-  roughness: 0.2,
-  metalness: 0.8,
+  roughness: 0.46,
+  metalness: 0.63,
 };
 const exhibitSphere = new THREE.Mesh(
   new THREE.SphereGeometry(0.5, 32, 32),
@@ -318,6 +302,8 @@ exhibitsSphereDebug
     debug.exhibitSphere.roughness = v;
     exhibitSphere.material.roughness = v;
   });
+
+exhibitsSphereDebug.add(exhibitSphere.material, "wireframe");
 
 /**
  * Pedestal debug
@@ -416,92 +402,23 @@ scene.add(wall1, wall2);
 const ambientLight = new THREE.AmbientLight(0xffffff, 3);
 scene.add(ambientLight);
 
-const directionalLight = new THREE.DirectionalLight(0xffffff, 2.5);
-directionalLight.position.set(3.5, 6, 4);
-directionalLight.target.position.set(0, 0.8, 0);
-directionalLight.castShadow = true;
+const pointLight = new THREE.PointLight(0xefc070, 40);
+pointLight.position.y = 4;
+pointLight.castShadow = true;
+pointLight.shadow.mapSize.width = 1024;
+pointLight.shadow.bias = -0.0005;
+pointLight.shadow.normalBias = 0.02;
+scene.add(pointLight);
 
-// Resolution and cleaness of the shadows
-directionalLight.shadow.mapSize.set(1024, 1024);
-directionalLight.shadow.bias = -0.0005;
-directionalLight.shadow.normalBias = 0.02;
+const pointLightDebug = gui.addFolder("Point Light");
 
-const shadowCam = directionalLight.shadow.camera;
-shadowCam.left = -3.5;
-shadowCam.right = 3.5;
-shadowCam.top = 4.5;
-shadowCam.bottom = -2.5;
-shadowCam.near = 1;
-shadowCam.far = 18;
-shadowCam.updateProjectionMatrix();
-
-scene.add(directionalLight, directionalLight.target);
-
-let lightHelper = null;
-let cameraHelper = null;
-
-function updateShadowDebug() {
-  directionalLight.target.updateMatrixWorld();
-  shadowCam.updateProjectionMatrix();
-  if (lightHelper !== null) {
-    lightHelper.update();
-  }
-  if (cameraHelper !== null) {
-    cameraHelper.update();
-  }
-}
-
-const directionalLightDebug = gui.addFolder("Directional light");
-
-directionalLightDebug
-  .add(directionalLightDebug, "reset")
-  .name("Reset settings");
-
-directionalLightDebug.add(directionalLight, "intensity", 0, 8, 0.05);
-
-const axis = ["x", "y", "z"];
-for (const coordinate of axis) {
-  directionalLightDebug
-    .add(directionalLight.position, coordinate, -12, 12, 0.1)
-    .onChange(updateShadowDebug);
-}
-
-directionalLightDebug
-  .add(shadowCam, "left", -10, 0, 0.1)
-  .onChange(updateShadowDebug);
-directionalLightDebug
-  .add(shadowCam, "right", 0, 10, 0.1)
-  .onChange(updateShadowDebug);
-directionalLightDebug
-  .add(shadowCam, "top", 0, 12, 0.1)
-  .onChange(updateShadowDebug);
-directionalLightDebug
-  .add(shadowCam, "bottom", -10, 0, 0.1)
-  .onChange(updateShadowDebug);
-directionalLightDebug
-  .add(shadowCam, "near", 0.1, 10, 0.1)
-  .onChange(updateShadowDebug);
-directionalLightDebug
-  .add(shadowCam, "far", 1, 40, 0.5)
-  .onChange(updateShadowDebug);
-
-const helpersDebug = { showHelpers: false };
-directionalLightDebug
-  .add(helpersDebug, "showHelpers")
-  .name("helpers")
-  .onChange((v) => {
-    if (v) {
-      lightHelper = new THREE.DirectionalLightHelper(directionalLight);
-      cameraHelper = new THREE.CameraHelper(directionalLight.shadow.camera);
-      scene.add(lightHelper, cameraHelper);
-    } else {
-      scene.remove(lightHelper, cameraHelper);
-      lightHelper.dispose();
-      cameraHelper.dispose();
-      lightHelper = null;
-      cameraHelper = null;
-    }
-  });
+pointLightDebug
+  .add(pointLight.position, "y")
+  .min(3)
+  .max(4)
+  .step(0.01)
+  .onChange(() => pointLightHelper.update());
+pointLightDebug.add(pointLight, "intensity").min(1).max(100).step(0.5);
 
 // Renderer
 const renderer = new THREE.WebGLRenderer({
