@@ -14,9 +14,6 @@ gui.add(gui, "reset").name("Reset all settings");
 // Scene
 const scene = new THREE.Scene();
 
-// Timer
-const timer = new THREE.Timer();
-
 // Sizes
 const sizes = {
   width: window.innerWidth,
@@ -173,8 +170,8 @@ const pedestalSurfaceGeometry = new THREE.BoxGeometry(
 );
 
 const pedestalSurfaceMaterial = new THREE.MeshStandardMaterial({
-  roughness: 0.37,
-  metalness: 0.78,
+  roughness: 1,
+  metalness: 1,
   map: pedestalSurfaceColorTexture,
   aoMap: pedestalSurfaceARMTexture,
   normalMap: pedestalSurfaceNormalTexture,
@@ -234,76 +231,6 @@ pedestalSurfaceUp.receiveShadow = true;
 pedestalGroup.add(pedestalSurfaceUp);
 
 currentY += pedestalSurface.height;
-
-const exhibitsGroup = new THREE.Group();
-exhibitsGroup.position.y = currentY;
-pedestalGroup.add(exhibitsGroup);
-
-/**
- * Sphere
- */
-const exhibitSphereNormalTexture = textureLoader.load(
-  "/textures/sphere/rocky_terrain_02_nor_gl_1k.webp",
-);
-
-const exhibitSphereARMTexture = textureLoader.load(
-  "/textures/sphere/rocky_terrain_02_arm_1k.webp",
-);
-
-const exhibitSphereColorTexture = textureLoader.load(
-  "/textures/sphere/rocky_terrain_02_diff_1k.webp",
-);
-exhibitSphereColorTexture.colorSpace = THREE.SRGBColorSpace;
-
-debug.exhibitSphere = {
-  roughness: 0.46,
-  metalness: 0.63,
-};
-const exhibitSphere = new THREE.Mesh(
-  new THREE.SphereGeometry(0.5, 32, 32),
-  new THREE.MeshStandardMaterial({
-    roughness: debug.exhibitSphere.roughness,
-    metalness: debug.exhibitSphere.metalness,
-    map: exhibitSphereColorTexture,
-    normalMap: exhibitSphereNormalTexture,
-    aoMap: exhibitSphereARMTexture,
-    roughnessMap: exhibitSphereARMTexture,
-    metalnessMap: exhibitSphereARMTexture,
-  }),
-);
-exhibitSphere.position.y = 0.55;
-exhibitSphere.castShadow = true;
-exhibitSphere.receiveShadow = true;
-exhibitsGroup.add(exhibitSphere);
-
-/**
- * Sphere debug
- */
-const exhibitsSphereDebug = gui.addFolder("Sphere");
-
-exhibitsSphereDebug.add(exhibitsSphereDebug, "reset").name("Reset settings");
-
-exhibitsSphereDebug
-  .add(debug.exhibitSphere, "metalness")
-  .min(0)
-  .max(1)
-  .step(0.01)
-  .onFinishChange((v) => {
-    debug.exhibitSphere.metalness = v;
-    exhibitSphere.material.metalness = v;
-  });
-
-exhibitsSphereDebug
-  .add(debug.exhibitSphere, "roughness")
-  .min(0)
-  .max(1)
-  .step(0.01)
-  .onFinishChange((v) => {
-    debug.exhibitSphere.roughness = v;
-    exhibitSphere.material.roughness = v;
-  });
-
-exhibitsSphereDebug.add(exhibitSphere.material, "wireframe");
 
 /**
  * Pedestal debug
@@ -396,6 +323,117 @@ wall2.receiveShadow = true;
 
 scene.add(wall1, wall2);
 
+const exhibitsGroup = new THREE.Group();
+exhibitsGroup.position.y = currentY;
+pedestalGroup.add(exhibitsGroup);
+
+/**
+ * Sphere
+ */
+const exhibitSphereNormalTexture = textureLoader.load(
+  "/textures/sphere/rocky_terrain_02_nor_gl_1k.webp",
+);
+
+const exhibitSphereARMTexture = textureLoader.load(
+  "/textures/sphere/rocky_terrain_02_arm_1k.webp",
+);
+
+const exhibitSphereColorTexture = textureLoader.load(
+  "/textures/sphere/rocky_terrain_02_diff_1k.webp",
+);
+exhibitSphereColorTexture.colorSpace = THREE.SRGBColorSpace;
+
+debug.exhibitSphere = {
+  roughness: 0.46,
+  metalness: 0.63,
+};
+const exhibitSphere = new THREE.Mesh(
+  new THREE.SphereGeometry(0.5, 32, 32),
+  new THREE.MeshStandardMaterial({
+    roughness: debug.exhibitSphere.roughness,
+    metalness: debug.exhibitSphere.metalness,
+    map: exhibitSphereColorTexture,
+    normalMap: exhibitSphereNormalTexture,
+    aoMap: exhibitSphereARMTexture,
+    roughnessMap: exhibitSphereARMTexture,
+    metalnessMap: exhibitSphereARMTexture,
+  }),
+);
+exhibitSphere.position.y = 0.55;
+exhibitSphere.castShadow = true;
+exhibitSphere.receiveShadow = true;
+exhibitsGroup.add(exhibitSphere);
+
+/**
+ * Sphere debug
+ */
+const exhibitsSphereDebug = gui.addFolder("Sphere");
+
+exhibitsSphereDebug.add(exhibitsSphereDebug, "reset").name("Reset settings");
+
+exhibitsSphereDebug
+  .add(debug.exhibitSphere, "metalness")
+  .min(0)
+  .max(1)
+  .step(0.01)
+  .onFinishChange((v) => {
+    debug.exhibitSphere.metalness = v;
+    exhibitSphere.material.metalness = v;
+  });
+
+exhibitsSphereDebug
+  .add(debug.exhibitSphere, "roughness")
+  .min(0)
+  .max(1)
+  .step(0.01)
+  .onFinishChange((v) => {
+    debug.exhibitSphere.roughness = v;
+    exhibitSphere.material.roughness = v;
+  });
+
+exhibitsSphereDebug.add(exhibitSphere.material, "wireframe");
+
+/**
+ * Orbit
+ */
+const orbitPivot = new THREE.Group();
+orbitPivot.position.y = exhibitSphere.position.y;
+exhibitsGroup.add(orbitPivot);
+
+const icosahedronGeometry = new THREE.IcosahedronGeometry(0.015, 0);
+const icosahedronMaterial = new THREE.MeshStandardMaterial({
+  color: "#402312",
+});
+
+for (let i = 0; i < 500; i++) {
+  const icosahedron = new THREE.Mesh(icosahedronGeometry, icosahedronMaterial);
+  const angle = Math.random() * Math.PI * 2;
+  const radius = 0.64 + Math.random() * 0.32;
+  const spreadY = (Math.random() - 0.5) * 0.14;
+
+  icosahedron.position.set(
+    Math.cos(angle) * radius,
+    spreadY,
+    Math.sin(angle) * radius,
+  );
+
+  icosahedron.rotation.set(
+    Math.random() * Math.PI,
+    Math.random() * Math.PI,
+    Math.random() * Math.PI,
+  );
+
+  icosahedron.userData = {
+    angle: angle,
+    baseY: spreadY,
+    phaseOffset: Math.random() * 0.4,
+  };
+
+  const scale = 0.6 + Math.random() * 1.4;
+  icosahedron.scale.setScalar(scale);
+  orbitPivot.add(icosahedron);
+}
+
 /**
  * Lights
  */
@@ -412,12 +450,7 @@ scene.add(pointLight);
 
 const pointLightDebug = gui.addFolder("Point Light");
 
-pointLightDebug
-  .add(pointLight.position, "y")
-  .min(3)
-  .max(4)
-  .step(0.01)
-  .onChange(() => pointLightHelper.update());
+pointLightDebug.add(pointLight.position, "y").min(3).max(4).step(0.01);
 pointLightDebug.add(pointLight, "intensity").min(1).max(100).step(0.5);
 
 // Renderer
@@ -428,9 +461,29 @@ renderer.shadowMap.enabled = true;
 renderer.setSize(sizes.width, sizes.height);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
+const timer = new THREE.Timer();
+
 function tick() {
   // Update timer
   timer.update();
+
+  const elapsedTime = timer.getElapsed();
+  const delta = timer.getDelta();
+
+  exhibitSphere.rotation.y += delta * 0.25;
+  orbitPivot.rotation.y += delta * 0.25;
+
+  const waveSpeed = 2.5;
+  const waveFrequency = 5;
+  const waveAmplitude = 0.05;
+
+  for (const debris of orbitPivot.children) {
+    const { angle, baseY, phaseOffset } = debris.userData;
+    const wave = Math.sin(
+      elapsedTime * waveSpeed + angle * waveFrequency + phaseOffset,
+    );
+    debris.position.y = baseY + wave * waveAmplitude;
+  }
 
   // Update controls
   controls.update();
